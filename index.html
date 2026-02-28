@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>חדר מצב | Israel Situation Room</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;600&family=Heebo:wght@300;400;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.7/hls.min.js"></script>
+<style>
+  :root {
+    --red: #e53935;
+    --orange: #f57c00;
+    --yellow: #f9a825;
+    --green: #2e7d32;
+    --green-bright: #43a047;
+    --bg: #1a1f2e;
+    --panel: #212736;
+    --panel-light: #2a3045;
+    --border: #3a4460;
+    --border-light: #4a5470;
+    --text: #e8eaf0;
+    --text-dim: #8a9abf;
+    --text-bright: #ffffff;
+    --accent-blue: #3d6ab5;
+    --alert-red: #c62828;
+    --surface: #252b3d;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Heebo', sans-serif;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 16px; height: 50px;
+    background: linear-gradient(135deg, #0f1623, #1a2035);
+    border-bottom: 2px solid var(--red);
+    flex-shrink: 0; position: relative;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.4);
+  }
+  .topbar-logo {
+    font-family: 'Bebas Neue', sans-serif; font-size: 20px;
+    letter-spacing: 4px; color: #fff;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .topbar-logo span { color: var(--red); }
+  .pulse-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--red); animation: pulse 1s infinite; flex-shrink: 0;
+  }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.7)} }
+  .topbar-center { position: absolute; left: 50%; transform: translateX(-50%); }
+  .live-badge {
+    font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600;
+    letter-spacing: 3px; color: var(--red);
+    background: rgba(229,57,53,0.12); border: 1px solid var(--red);
+    padding: 4px 12px; animation: badgePulse 2s infinite;
+  }
+  @keyframes badgePulse {
+    0%,100%{border-color:var(--red);box-shadow:0 0 10px rgba(229,57,53,0.4)}
+    50%{border-color:rgba(229,57,53,0.3);box-shadow:none}
+  }
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+  .topbar-clock {
+    font-family: 'IBM Plex Mono', monospace; font-size: 16px; font-weight: 600;
+    color: var(--yellow); text-align: right; line-height: 1.2;
+  }
+  .topbar-date { font-size: 9px; color: var(--text-dim); letter-spacing: 1px; }
+
+  /* LOCATION BUTTON */
+  .loc-btn {
+    background: rgba(61,106,181,0.2); border: 1px solid var(--accent-blue);
+    color: var(--accent-blue); font-family: 'IBM Plex Mono', monospace;
+    font-size: 8px; font-weight: 600; letter-spacing: 2px;
+    padding: 4px 10px; cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; gap: 5px; white-space: nowrap;
+  }
+  .loc-btn:hover { background: rgba(61,106,181,0.35); }
+  .loc-btn.located { color: var(--green-bright); border-color: var(--green-bright); background: rgba(67,160,71,0.15); }
+
+  /* ── ALERT BANNER ── */
+  .alert-banner {
+    height: 32px;
+    background: linear-gradient(90deg, #1a0808, #2a0e0e, #1a0808);
+    border-bottom: 1px solid rgba(198,40,40,0.5);
+    display: flex; align-items: center; overflow: hidden; flex-shrink: 0;
+  }
+  .alert-label {
+    background: var(--alert-red); color: #fff;
+    font-family: 'IBM Plex Mono', monospace; font-size: 9px; font-weight: 600;
+    letter-spacing: 2px; padding: 0 14px; height: 100%;
+    display: flex; align-items: center; white-space: nowrap; flex-shrink: 0;
+  }
+  .alert-ticker { flex: 1; overflow: hidden; position: relative; height: 100%; display: flex; align-items: center; }
+  .alert-ticker-inner { display: flex; animation: tickerScroll 40s linear infinite; white-space: nowrap; align-items: center; }
+  .alert-item {
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600;
+    color: #ffbbbb; margin: 0 40px; display: flex; align-items: center; gap: 8px;
+  }
+  .alert-item::before { content: '⚠'; color: var(--yellow); }
+  @keyframes tickerScroll { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+
+  /* ── MAIN LAYOUT ── */
+  .main { display: flex; flex: 1; overflow: hidden; }
+
+  /* ── NEWS PANEL ── */
+  .news-panel {
+    width: 255px; flex-shrink: 0;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .panel-header {
+    background: var(--surface); padding: 7px 12px;
+    border-bottom: 1px solid var(--border);
+    font-family: 'IBM Plex Mono', monospace; font-size: 9px; font-weight: 600;
+    letter-spacing: 3px; color: var(--text-dim);
+    display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+  }
+  .panel-header .accent { color: var(--orange); }
+  .panel-header .refresh-indicator {
+    margin-right: auto;
+    font-size: 7px; color: var(--green-bright);
+    display: flex; align-items: center; gap: 4px;
+  }
+  .refresh-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--green-bright); animation: pulse 2s infinite; }
+  .news-feeds { flex: 1; overflow-y: auto; padding: 6px; }
+  .news-feeds::-webkit-scrollbar { width: 4px; }
+  .news-feeds::-webkit-scrollbar-track { background: var(--surface); }
+  .news-feeds::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+  .news-source { margin-bottom: 12px; }
+  .source-name {
+    font-family: 'IBM Plex Mono', monospace; font-size: 8px; font-weight: 600;
+    letter-spacing: 2px; padding: 3px 8px; margin-bottom: 5px; display: inline-block;
+  }
+  .source-ynet { color:#ff7043; border-left:3px solid #ff7043 }
+  .source-kan  { color:#42a5f5; border-left:3px solid #42a5f5 }
+  .source-maariv { color:#ab47bc; border-left:3px solid #ab47bc }
+  .source-i24 { color:#ffa726; border-left:3px solid #ffa726 }
+  .news-item {
+    padding: 8px 10px; border: 1px solid var(--border); margin-bottom: 5px;
+    cursor: pointer; transition: all 0.2s;
+    background: rgba(255,255,255,0.03); position: relative; border-radius: 2px;
+  }
+  .news-item:hover { background: rgba(255,255,255,0.07); border-color: var(--border-light); }
+  .news-item.breaking { border-color: var(--red); background: rgba(229,57,53,0.08); }
+  .news-item.breaking::before {
+    content: 'BREAKING'; position: absolute; top: 3px; left: 8px;
+    font-family: 'IBM Plex Mono', monospace; font-size: 7px; font-weight: 600;
+    color: var(--red); letter-spacing: 1px;
+  }
+  .news-item.breaking .news-headline { margin-top: 13px; }
+  .news-item.fresh { border-color: var(--green-bright); }
+  .news-item.fresh::after {
+    content: 'NEW'; position: absolute; top: 3px; right: 8px;
+    font-family: 'IBM Plex Mono', monospace; font-size: 7px; font-weight: 600;
+    color: var(--green-bright); letter-spacing: 1px;
+  }
+  .news-headline { font-size: 11px; font-weight: 700; line-height: 1.4; color: var(--text-bright); margin-bottom: 2px; }
+  .news-headline-en { font-size: 9px; color: var(--text-dim); font-style: italic; margin-bottom: 3px; line-height: 1.3; }
+  .news-time { font-family: 'IBM Plex Mono', monospace; font-size: 8px; color: var(--text-dim); }
+  .last-refresh { font-family:'IBM Plex Mono',monospace; font-size:7px; color:var(--text-dim); padding:5px 10px; text-align:center; border-top:1px solid var(--border); flex-shrink:0; }
+
+  /* ── STREAMS AREA ── */
+  .streams-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; background: #0d1117; }
+  .streams-grid {
+    display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
+    flex: 1; gap: 2px; background: #070a0f; overflow: hidden;
+  }
+  .stream-cell { background: #0d1117; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+  .stream-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 5px 10px; background: rgba(0,0,0,0.8);
+    border-bottom: 2px solid; flex-shrink: 0; z-index: 10;
+  }
+  .stream-channel-name { font-family: 'Bebas Neue', sans-serif; font-size: 15px; letter-spacing: 2px; }
+  .stream-right { display: flex; align-items: center; gap: 6px; }
+  .stream-type { font-family: 'IBM Plex Mono', monospace; font-size: 7px; color: var(--text-dim); letter-spacing: 1px; }
+  .stream-badge { font-family: 'IBM Plex Mono', monospace; font-size: 8px; font-weight: 600; letter-spacing: 2px; padding: 2px 6px; border-radius: 2px; }
+
+  .cell-kan11 .stream-header { border-color:#1565c0 }
+  .cell-kan11 .stream-channel-name { color:#64b5f6 }
+  .cell-kan11 .stream-badge { color:#64b5f6; border:1px solid #1565c0; background:rgba(21,101,192,0.2) }
+  .cell-keshet12 .stream-header { border-color:#bf360c }
+  .cell-keshet12 .stream-channel-name { color:#ff8a65 }
+  .cell-keshet12 .stream-badge { color:#ff8a65; border:1px solid #bf360c; background:rgba(191,54,12,0.2) }
+  .cell-reshet13 .stream-header { border-color:#1b5e20 }
+  .cell-reshet13 .stream-channel-name { color:#81c784 }
+  .cell-reshet13 .stream-badge { color:#81c784; border:1px solid #1b5e20; background:rgba(27,94,32,0.2) }
+  .cell-ch14 .stream-header { border-color:#e65100 }
+  .cell-ch14 .stream-channel-name { color:#ffcc02 }
+  .cell-ch14 .stream-badge { color:#ffcc02; border:1px solid #e65100; background:rgba(230,81,0,0.2) }
+
+  .stream-embed { flex: 1; overflow: hidden; position: relative; background: #000; }
+  .stream-embed video { width:100%; height:100%; display:block; object-fit:cover; background:#000; }
+
+  .stream-overlay {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 10px; z-index: 5;
+  }
+  .stream-loading-ui { background: rgba(0,0,0,0.88); }
+  .stream-error-ui { background: radial-gradient(ellipse at center, #0d1320 0%, #000 70%); display:none; }
+  .stream-error-ui.show { display:flex; }
+
+  .ov-icon { font-size: 28px; opacity: 0.5; }
+  .ov-label { font-family:'Bebas Neue',sans-serif; font-size:13px; letter-spacing:2px; opacity:0.7; color:var(--text-dim); }
+  .ov-reason { font-family:'IBM Plex Mono',monospace; font-size:8px; color:var(--text-dim); opacity:0.7; text-align:center; padding:0 10px; }
+  .ov-link {
+    font-family:'IBM Plex Mono',monospace; font-size:9px; color:#64b5f6;
+    text-decoration:none; padding:5px 12px; border:1px solid #64b5f6; transition:all 0.2s; border-radius:2px;
+  }
+  .ov-link:hover { background:rgba(100,181,246,0.15); }
+  .ov-loading-bar { width:50px; height:2px; background:var(--border); overflow:hidden; position:relative; }
+  .ov-loading-bar::after {
+    content:''; position:absolute; left:-40px; top:0; width:40px; height:100%;
+    background:var(--accent-blue); animation:loadSlide 1.2s linear infinite;
+  }
+  @keyframes loadSlide { to{left:50px} }
+  .ov-loading-text { font-family:'IBM Plex Mono',monospace; font-size:9px; color:var(--text-dim); }
+
+  .vol-controls {
+    position:absolute; bottom:6px; left:8px;
+    display:flex; align-items:center; gap:4px;
+    opacity:0; transition:opacity 0.3s; z-index:8;
+  }
+  .stream-cell:hover .vol-controls { opacity:1; }
+  .vol-btn {
+    background:rgba(0,0,0,0.8); border:1px solid rgba(255,255,255,0.3);
+    color:#fff; font-size:12px; width:28px; height:28px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; transition:all 0.2s; border-radius:2px;
+  }
+  .vol-btn:hover { background:rgba(255,255,255,0.15); }
+  .vol-lbl { font-family:'IBM Plex Mono',monospace; font-size:8px; color:rgba(255,255,255,0.6); background:rgba(0,0,0,0.75); padding:2px 6px; border-radius:2px; }
+
+  /* ── ALERT PANEL ── */
+  .alert-panel {
+    width: 260px; flex-shrink: 0;
+    background: var(--panel);
+    border-left: 1px solid var(--border);
+    display: flex; flex-direction: column; overflow: hidden; position: relative;
+  }
+  .alert-system-header {
+    background: linear-gradient(135deg, #1a0a0a, #2a0f0f);
+    padding: 10px 14px; border-bottom: 2px solid var(--red); flex-shrink: 0;
+  }
+  .alert-system-title { font-family:'Bebas Neue',sans-serif; font-size:18px; letter-spacing:3px; color:var(--red); line-height:1; margin-bottom:2px; }
+  .alert-system-subtitle { font-family:'IBM Plex Mono',monospace; font-size:7px; color:rgba(220,100,100,0.7); letter-spacing:2px; }
+
+  /* GEOLOCATION SECTION */
+  .geo-section {
+    padding: 8px 12px; border-bottom: 1px solid var(--border); flex-shrink: 0;
+    background: var(--surface);
+  }
+  .geo-label { font-family:'IBM Plex Mono',monospace; font-size:7px; letter-spacing:2px; color:var(--text-dim); margin-bottom:5px; }
+  .geo-display {
+    display: flex; align-items: center; gap: 8px;
+    font-family:'IBM Plex Mono',monospace; font-size:9px; color:var(--text);
+    margin-bottom: 6px;
+  }
+  .geo-icon { font-size: 14px; }
+  .geo-city { font-weight: 600; color: var(--text-bright); }
+  .geo-coords { font-size: 7px; color: var(--text-dim); }
+  .geo-btn {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    background: rgba(61,106,181,0.2); border: 1px solid var(--accent-blue);
+    color: var(--accent-blue); font-family: 'IBM Plex Mono', monospace;
+    font-size: 8px; font-weight: 600; letter-spacing: 2px;
+    padding: 5px 10px; cursor: pointer; transition: all 0.2s; width: 100%;
+  }
+  .geo-btn:hover { background: rgba(61,106,181,0.4); }
+  .geo-btn.locating { color: var(--yellow); border-color: var(--yellow); animation: badgePulse 1s infinite; }
+  .geo-btn.located { color: var(--green-bright); border-color: var(--green-bright); background: rgba(67,160,71,0.15); }
+  .geo-notif-settings { margin-top: 5px; display: none; }
+  .geo-notif-settings.show { display: block; }
+  .geo-notif-toggle {
+    display: flex; align-items: center; justify-content: space-between;
+    font-family: 'IBM Plex Mono', monospace; font-size: 8px;
+    color: var(--text-dim); padding: 4px 0;
+    cursor: pointer;
+  }
+  .toggle-switch {
+    width: 28px; height: 14px; background: var(--border); border-radius: 7px;
+    position: relative; transition: all 0.2s; flex-shrink: 0;
+  }
+  .toggle-switch.on { background: var(--green-bright); }
+  .toggle-switch::after {
+    content: ''; position: absolute; top: 2px; left: 2px;
+    width: 10px; height: 10px; border-radius: 50%; background: #fff; transition: all 0.2s;
+  }
+  .toggle-switch.on::after { left: 16px; }
+
+  .alert-level-display { padding: 8px 14px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+  .alert-level-label { font-family:'IBM Plex Mono',monospace; font-size:7px; letter-spacing:2px; color:var(--text-dim); margin-bottom:5px; }
+  .alert-level-indicator { display:flex; gap:3px; margin-bottom:5px; }
+  .level-seg { flex:1; height:14px; border:1px solid; transition:all 0.3s; border-radius:1px; }
+  .level-seg.active-green  { background:var(--green-bright); border-color:var(--green-bright); box-shadow:0 0 6px var(--green-bright); }
+  .level-seg.active-yellow { background:var(--yellow); border-color:var(--yellow); box-shadow:0 0 6px var(--yellow); }
+  .level-seg.active-orange { background:var(--orange); border-color:var(--orange); box-shadow:0 0 6px var(--orange); }
+  .level-seg.active-red    { background:var(--red); border-color:var(--red); box-shadow:0 0 6px var(--red); animation:redPulse 0.5s infinite; }
+  .level-seg.inactive { background:transparent; border-color:rgba(255,255,255,0.08); }
+  @keyframes redPulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .alert-level-text { font-family:'Bebas Neue',sans-serif; font-size:20px; letter-spacing:2px; color:var(--red); text-shadow:0 0 20px rgba(229,57,53,0.5); }
+
+  .alert-list-header {
+    font-family:'IBM Plex Mono',monospace; font-size:8px; font-weight:600;
+    letter-spacing:3px; color:var(--text-dim);
+    padding:6px 14px; border-bottom:1px solid var(--border);
+    display:flex; align-items:center; gap:8px; flex-shrink:0;
+  }
+  .alert-list { flex:1; overflow-y:auto; padding:5px; }
+  .alert-list::-webkit-scrollbar { width:4px; }
+  .alert-list::-webkit-scrollbar-track { background:var(--surface); }
+  .alert-list::-webkit-scrollbar-thumb { background:var(--red); border-radius:2px; }
+  .alert-entry { padding:7px 10px; border:1px solid; margin-bottom:4px; animation:alertSlide 0.3s ease-out; border-radius:2px; }
+  @keyframes alertSlide { from{opacity:0;transform:translateX(8px)} to{opacity:1;transform:translateX(0)} }
+  .alert-entry.severity-high { border-color:var(--red); background:rgba(229,57,53,0.1); }
+  .alert-entry.severity-med  { border-color:var(--orange); background:rgba(245,124,0,0.08); }
+  .alert-entry.near-me { border-color:#ffeb3b !important; background:rgba(255,235,59,0.12) !important; }
+  .alert-entry.near-me::after { content:'📍 NEARBY'; font-family:'IBM Plex Mono',monospace; font-size:6px; color:#ffeb3b; display:block; margin-top:3px; letter-spacing:2px; }
+  .alert-location { font-size:12px; font-weight:900; color:var(--text-bright); margin-bottom:2px; line-height:1.2; }
+  .alert-location-en { font-size:8px; color:var(--text-dim); font-family:'IBM Plex Mono',monospace; margin-bottom:3px; }
+  .alert-meta { display:flex; justify-content:space-between; align-items:center; }
+  .alert-type { font-family:'IBM Plex Mono',monospace; font-size:7px; font-weight:600; letter-spacing:1px; padding:1px 5px; border-radius:2px; }
+  .alert-type.rocket  { color:var(--red);   border:1px solid var(--red); }
+  .alert-type.drone   { color:var(--orange); border:1px solid var(--orange); }
+  .alert-type.missile { color:#ce93d8;       border:1px solid #ce93d8; }
+  .alert-time-stamp { font-family:'IBM Plex Mono',monospace; font-size:7px; color:var(--text-dim); }
+
+  .map-section { padding:7px; border-top:1px solid var(--border); flex-shrink:0; }
+  .map-label { font-family:'IBM Plex Mono',monospace; font-size:7px; letter-spacing:2px; color:var(--text-dim); margin-bottom:5px; }
+  .map-container { width:100%; height:125px; background:#0d1a0d; border:1px solid var(--border); overflow:hidden; border-radius:2px; }
+  .oref-link {
+    display:block; text-align:center;
+    background:rgba(229,57,53,0.1); border:1px solid var(--red);
+    color:var(--red); font-family:'IBM Plex Mono',monospace;
+    font-size:8px; font-weight:600; letter-spacing:2px; padding:6px;
+    text-decoration:none; transition:all 0.2s; margin:5px 7px 7px; border-radius:2px;
+  }
+  .oref-link:hover { background:rgba(229,57,53,0.2); }
+
+  /* ── BOTTOM BAR ── */
+  .bottom-bar {
+    height: 28px; background: var(--surface); border-top: 1px solid var(--border);
+    display: flex; align-items: center; flex-shrink: 0; overflow: hidden;
+  }
+  .bottom-ticker-wrap { flex:1; overflow:hidden; position:relative; }
+  .bottom-ticker { display:flex; animation:tickerScroll 70s linear infinite; white-space:nowrap; align-items:center; height:28px; }
+  .ticker-item { display:flex; align-items:center; gap:5px; padding:0 14px; font-size:9px; color:var(--text); border-right:1px solid var(--border); height:100%; white-space:nowrap; }
+  .ticker-dot { width:5px; height:5px; border-radius:50%; flex-shrink:0; }
+  .ticker-dot.red    { background:var(--red); }
+  .ticker-dot.orange { background:var(--orange); }
+  .ticker-dot.yellow { background:var(--yellow); }
+  .ticker-dot.green  { background:var(--green-bright); }
+  .bottom-stats { display:flex; gap:0; flex-shrink:0; }
+  .stat-item { padding:0 10px; border-left:1px solid var(--border); display:flex; align-items:center; gap:4px; font-family:'IBM Plex Mono',monospace; font-size:8px; }
+  .stat-label { color:var(--text-dim); }
+  .stat-value { color:var(--yellow); font-weight:600; }
+
+  /* ── WHATSAPP DRAWER ── */
+  .wa-fab {
+    position: fixed; bottom: 44px; left: 50%; transform: translateX(-50%);
+    z-index: 900; background: #0d1420; border: 1px solid #25d366;
+    color: #25d366; font-family: 'IBM Plex Mono', monospace; font-size: 10px;
+    font-weight: 600; letter-spacing: 2px; padding: 5px 16px; cursor: pointer;
+    display: flex; align-items: center; gap: 7px; transition: all 0.2s;
+    box-shadow: 0 0 18px rgba(37,211,102,0.2); border-radius: 2px;
+  }
+  .wa-fab:hover { background: rgba(37,211,102,0.12); box-shadow: 0 0 28px rgba(37,211,102,0.4); }
+  .wa-fab .wa-notif {
+    background: var(--red); color: #fff; font-size: 8px; width:16px; height:16px;
+    border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-weight:700; animation:pulse 1s infinite;
+  }
+  .wa-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:1999; opacity:0; pointer-events:none; transition:opacity 0.3s; }
+  .wa-overlay.open { opacity:1; pointer-events:all; }
+  .wa-drawer {
+    position:fixed; bottom:0; left:0; right:0; height:76vh;
+    background:#0f1520; border-top:2px solid #25d366; z-index:2000;
+    display:flex; flex-direction:column;
+    transform:translateY(100%); transition:transform 0.35s cubic-bezier(0.4,0,0.2,1);
+    box-shadow:0 -20px 50px rgba(37,211,102,0.12);
+  }
+  .wa-drawer.open { transform:translateY(0); }
+  .wa-drawer-header {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:10px 20px; background:#080d14;
+    border-bottom:1px solid rgba(37,211,102,0.15); flex-shrink:0;
+  }
+  .wa-drawer-title { font-family:'Bebas Neue',sans-serif; font-size:20px; letter-spacing:3px; color:#25d366; display:flex; align-items:center; gap:10px; }
+  .wa-drawer-subtitle { font-family:'IBM Plex Mono',monospace; font-size:8px; color:rgba(37,211,102,0.5); letter-spacing:2px; margin-top:1px; }
+  .wa-close-btn { background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); color:rgba(255,255,255,0.5); font-size:16px; width:32px; height:32px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all 0.2s; }
+  .wa-close-btn:hover { background:rgba(255,0,0,0.15); color:#ff4444; }
+  .wa-drawer-body { display:flex; flex:1; overflow:hidden; }
+  .wa-profiles-col { width:220px; flex-shrink:0; background:#080d14; border-left:1px solid rgba(37,211,102,0.1); display:flex; flex-direction:column; overflow:hidden; }
+  .wa-col-header { font-family:'IBM Plex Mono',monospace; font-size:8px; font-weight:600; letter-spacing:3px; color:rgba(37,211,102,0.5); padding:8px 14px; border-bottom:1px solid rgba(37,211,102,0.1); flex-shrink:0; }
+  .wa-profiles-list { padding:8px; flex:1; overflow-y:auto; }
+  .wa-profile-card { border:1px solid rgba(37,211,102,0.15); margin-bottom:6px; padding:10px 12px; cursor:pointer; transition:all 0.2s; background:rgba(37,211,102,0.02); border-radius:2px; }
+  .wa-profile-card:hover { border-color:rgba(37,211,102,0.35); background:rgba(37,211,102,0.06); }
+  .wa-profile-card.active { border-color:#25d366; background:rgba(37,211,102,0.1); }
+  .wa-profile-top { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+  .wa-avatar { width:36px; height:36px; border-radius:50%; background:linear-gradient(135deg,#0d2a1a,#0a1a10); border:2px solid #25d366; display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0; position:relative; }
+  .wa-status-dot { position:absolute; bottom:-1px; right:-1px; width:10px; height:10px; border-radius:50%; border:2px solid #080d14; }
+  .wa-status-dot.connected { background:#25d366; }
+  .wa-status-dot.disconnected { background:#444; }
+  .wa-profile-info { flex:1; min-width:0; }
+  .wa-profile-name { font-family:'Heebo',sans-serif; font-size:12px; font-weight:700; color:var(--text-bright); margin-bottom:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .wa-profile-status { font-family:'IBM Plex Mono',monospace; font-size:8px; letter-spacing:1px; }
+  .wa-profile-status.connected { color:#25d366; }
+  .wa-profile-status.disconnected { color:#555; }
+  .wa-open-btn { display:block; width:100%; background:linear-gradient(135deg,rgba(37,211,102,0.15),rgba(37,211,102,0.05)); border:1px solid #25d366; color:#25d366; font-family:'IBM Plex Mono',monospace; font-size:9px; font-weight:600; letter-spacing:2px; padding:6px; cursor:pointer; transition:all 0.2s; text-align:center; border-radius:2px; }
+  .wa-open-btn:hover { background:rgba(37,211,102,0.25); }
+  .wa-add-profile { margin:8px; padding:8px; border:1px dashed rgba(37,211,102,0.25); color:rgba(37,211,102,0.5); font-family:'IBM Plex Mono',monospace; font-size:9px; letter-spacing:2px; text-align:center; cursor:pointer; transition:all 0.2s; flex-shrink:0; border-radius:2px; }
+  .wa-add-profile:hover { border-color:#25d366; color:#25d366; background:rgba(37,211,102,0.05); }
+  .wa-main-col { flex:1; display:flex; flex-direction:column; overflow:hidden; background:#0f1520; }
+  .wa-launch-area { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; padding:24px; background:radial-gradient(ellipse at center, rgba(37,211,102,0.04) 0%, transparent 70%); }
+  .wa-qr-mock { width:150px; height:150px; border:2px solid #25d366; background:#fff; display:flex; align-items:center; justify-content:center; position:relative; box-shadow:0 0 25px rgba(37,211,102,0.25); flex-shrink:0; }
+  .wa-qr-mock svg { width:120px; height:120px; }
+  .wa-qr-overlay { position:absolute; inset:0; background:rgba(0,0,0,0.85); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; }
+  .wa-qr-overlay.hidden { display:none; }
+  .wa-qr-spinner { width:28px; height:28px; border:2px solid rgba(37,211,102,0.2); border-top-color:#25d366; border-radius:50%; animation:spin 0.8s linear infinite; }
+  @keyframes spin { to{transform:rotate(360deg)} }
+  .wa-qr-overlay-text { font-family:'IBM Plex Mono',monospace; font-size:8px; color:#25d366; letter-spacing:1px; }
+  .wa-launch-info { text-align:center; max-width:320px; }
+  .wa-launch-title { font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:3px; color:#25d366; margin-bottom:6px; }
+  .wa-launch-desc { font-family:'IBM Plex Mono',monospace; font-size:9px; color:rgba(255,255,255,0.4); line-height:1.7; letter-spacing:0.5px; }
+  .wa-launch-btn { background:#25d366; color:#000; font-family:'Bebas Neue',sans-serif; font-size:18px; letter-spacing:3px; padding:11px 36px; border:none; cursor:pointer; transition:all 0.2s; display:flex; align-items:center; gap:10px; box-shadow:0 0 25px rgba(37,211,102,0.35); border-radius:2px; }
+  .wa-launch-btn:hover { background:#20bd5a; box-shadow:0 0 45px rgba(37,211,102,0.55); transform:translateY(-1px); }
+  .wa-how-it-works { font-family:'IBM Plex Mono',monospace; font-size:8px; color:rgba(37,211,102,0.35); letter-spacing:1px; text-align:center; padding:0 20px; line-height:1.8; }
+  .wa-how-it-works strong { color:rgba(37,211,102,0.6); }
+  .wa-actions-col { width:255px; flex-shrink:0; background:#080d14; border-right:1px solid rgba(37,211,102,0.1); display:flex; flex-direction:column; overflow:hidden; }
+  .wa-quick-send { flex:1; overflow-y:auto; padding:8px; }
+  .wa-quick-send::-webkit-scrollbar { width:3px; }
+  .wa-quick-send::-webkit-scrollbar-thumb { background:rgba(37,211,102,0.3); }
+  .wa-section-label { font-family:'IBM Plex Mono',monospace; font-size:7px; font-weight:600; letter-spacing:3px; color:rgba(37,211,102,0.4); padding:6px 4px 4px; margin-bottom:4px; border-bottom:1px solid rgba(37,211,102,0.1); }
+  .wa-template { padding:8px 10px; border:1px solid rgba(37,211,102,0.12); margin-bottom:4px; cursor:pointer; transition:all 0.2s; background:rgba(37,211,102,0.02); border-radius:2px; }
+  .wa-template:hover { border-color:rgba(37,211,102,0.4); background:rgba(37,211,102,0.07); }
+  .wa-template-he { font-size:11px; font-weight:700; color:var(--text-bright); margin-bottom:3px; line-height:1.3; }
+  .wa-template-en { font-family:'IBM Plex Mono',monospace; font-size:8px; color:var(--text-dim); margin-bottom:4px; }
+  .wa-template-send { font-family:'IBM Plex Mono',monospace; font-size:7px; letter-spacing:1px; color:rgba(37,211,102,0.6); display:flex; align-items:center; gap:4px; }
+  .wa-compose { padding:8px; border-top:1px solid rgba(37,211,102,0.1); flex-shrink:0; background:#050810; }
+  .wa-compose-label { font-family:'IBM Plex Mono',monospace; font-size:7px; letter-spacing:2px; color:rgba(37,211,102,0.4); margin-bottom:5px; }
+  .wa-phone-row { display:flex; gap:4px; margin-bottom:5px; }
+  .wa-phone-input { flex:1; background:#0f1520; border:1px solid rgba(37,211,102,0.15); color:var(--text-bright); font-family:'IBM Plex Mono',monospace; font-size:10px; padding:5px 8px; outline:none; direction:ltr; border-radius:2px; }
+  .wa-phone-input:focus { border-color:rgba(37,211,102,0.5); }
+  .wa-phone-input::placeholder { color:#2a3a2a; }
+  .wa-go-btn { background:#25d366; border:none; color:#000; font-family:'IBM Plex Mono',monospace; font-size:9px; font-weight:600; letter-spacing:1px; padding:5px 10px; cursor:pointer; transition:all 0.2s; border-radius:2px; }
+  .wa-go-btn:hover { background:#20bd5a; }
+  .wa-modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:3000; display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity 0.2s; }
+  .wa-modal-overlay.open { opacity:1; pointer-events:all; }
+  .wa-modal { background:#0f1520; border:1px solid #25d366; padding:24px; width:320px; box-shadow:0 0 35px rgba(37,211,102,0.25); border-radius:2px; }
+  .wa-modal-title { font-family:'Bebas Neue',sans-serif; font-size:20px; letter-spacing:3px; color:#25d366; margin-bottom:16px; }
+  .wa-modal-input { width:100%; background:#080d14; border:1px solid rgba(37,211,102,0.2); color:var(--text-bright); font-family:'IBM Plex Mono',monospace; font-size:11px; padding:8px 10px; outline:none; margin-bottom:10px; border-radius:2px; }
+  .wa-modal-input:focus { border-color:rgba(37,211,102,0.5); }
+  .wa-modal-btns { display:flex; gap:8px; }
+  .wa-modal-confirm { flex:1; background:#25d366; border:none; color:#000; font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:600; letter-spacing:2px; padding:8px; cursor:pointer; transition:all 0.2s; border-radius:2px; }
+  .wa-modal-confirm:hover { background:#20bd5a; }
+  .wa-modal-cancel { flex:1; background:transparent; border:1px solid rgba(255,255,255,0.1); color:rgba(255,255,255,0.4); font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:2px; padding:8px; cursor:pointer; transition:all 0.2s; border-radius:2px; }
+  .wa-modal-cancel:hover { border-color:rgba(255,0,0,0.3); color:#ff4444; }
+  .wa-toast { position:fixed; bottom:58px; left:50%; transform:translateX(-50%) translateY(20px); background:rgba(37,211,102,0.15); border:1px solid #25d366; color:#25d366; font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:2px; padding:8px 20px; z-index:4000; opacity:0; transition:all 0.3s; pointer-events:none; white-space:nowrap; border-radius:2px; }
+  .wa-toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+  /* ── NOTIFICATION TOAST ── */
+  .notif-popup {
+    position: fixed; top: 60px; right: 20px; z-index: 5000;
+    background: linear-gradient(135deg, #1a0a0a, #2a0d0d);
+    border: 1px solid var(--red); border-left: 4px solid var(--red);
+    padding: 12px 16px; min-width: 280px; max-width: 340px;
+    transform: translateX(120%); transition: transform 0.4s cubic-bezier(0.4,0,0.2,1);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5); border-radius: 2px;
+  }
+  .notif-popup.show { transform: translateX(0); }
+  .notif-header { display:flex; align-items:center; gap:8px; margin-bottom:5px; }
+  .notif-icon { font-size:18px; }
+  .notif-title { font-family:'IBM Plex Mono',monospace; font-size:8px; font-weight:600; letter-spacing:2px; color:var(--red); }
+  .notif-location { font-size:14px; font-weight:900; color:var(--text-bright); margin-bottom:2px; }
+  .notif-nearby { font-family:'IBM Plex Mono',monospace; font-size:8px; color:#ffeb3b; letter-spacing:1px; }
+  .notif-close { position:absolute; top:8px; right:8px; background:none; border:none; color:var(--text-dim); font-size:14px; cursor:pointer; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-logo">
+    <div class="pulse-dot"></div>
+    חדר <span>מצב</span>
+    &nbsp;|&nbsp;
+    <span style="font-size:12px;letter-spacing:3px;color:#8a9abf;">SITUATION ROOM</span>
+  </div>
+  <div class="topbar-center">
+    <div class="live-badge">● LIVE — ISRAEL SECURITY ALERTS</div>
+  </div>
+  <div class="topbar-right">
+    <button class="loc-btn" id="topLocBtn" onclick="requestLocation()">
+      📍 SET LOCATION
+    </button>
+    <div class="topbar-clock">
+      <div id="clock">--:--:--</div>
+      <div class="topbar-date" id="clockdate">LOADING...</div>
+    </div>
+  </div>
+</div>
+
+<div class="alert-banner">
+  <div class="alert-label">🚨 צבע אדום</div>
+  <div class="alert-ticker">
+    <div class="alert-ticker-inner" id="alertTicker"></div>
+  </div>
+</div>
+
+<div class="main">
+
+  <div class="news-panel">
+    <div class="panel-header">
+      <span class="accent">◈</span> חדשות LIVE
+      <div class="refresh-indicator">
+        <div class="refresh-dot"></div>
+        <span id="refreshLabel">AUTO</span>
+      </div>
+    </div>
+    <div class="news-feeds" id="newsFeed"></div>
+    <div class="last-refresh" id="lastRefresh">LAST UPDATE: --:--</div>
+  </div>
+
+  <div class="streams-area">
+    <div class="streams-grid">
+
+      <div class="stream-cell cell-kan11">
+        <div class="stream-header">
+          <div class="stream-channel-name">כאן 11</div>
+          <div class="stream-right">
+            <span class="stream-type">HLS</span>
+            <div class="stream-badge" id="badge-kan11">● CONNECTING</div>
+          </div>
+        </div>
+        <div class="stream-embed">
+          <div class="stream-overlay stream-loading-ui" id="loading-kan11">
+            <div class="ov-loading-bar"></div>
+            <div class="ov-loading-text">CONNECTING TO KAN 11...</div>
+          </div>
+          <div class="stream-overlay stream-error-ui" id="error-kan11">
+            <div class="ov-icon">📡</div>
+            <div class="ov-label">כאן 11 — KAN 11</div>
+            <div class="ov-reason" id="errmsg-kan11">Stream not available from your location</div>
+            <a class="ov-link" href="https://www.kan.org.il/live/" target="_blank">▶ Watch on kan.org.il</a>
+          </div>
+          <video id="video-kan11" autoplay muted playsinline></video>
+          <div class="vol-controls">
+            <button class="vol-btn" id="vbtn-kan11" onclick="toggleMute('kan11')">🔇</button>
+            <span class="vol-lbl" id="vlbl-kan11">MUTED</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stream-cell cell-keshet12">
+        <div class="stream-header">
+          <div class="stream-channel-name">קשת 12 — N12</div>
+          <div class="stream-right">
+            <span class="stream-type">HLS</span>
+            <div class="stream-badge" id="badge-keshet12">● CONNECTING</div>
+          </div>
+        </div>
+        <div class="stream-embed">
+          <div class="stream-overlay stream-loading-ui" id="loading-keshet12">
+            <div class="ov-loading-bar"></div>
+            <div class="ov-loading-text">CONNECTING TO KESHET 12...</div>
+          </div>
+          <div class="stream-overlay stream-error-ui" id="error-keshet12">
+            <div class="ov-icon">📺</div>
+            <div class="ov-label">KESHET 12 — N12</div>
+            <div class="ov-reason" id="errmsg-keshet12">Requires authentication token</div>
+            <a class="ov-link" href="https://www.mako.co.il/mako-vod-channel12/live" target="_blank">▶ Watch on mako.co.il</a>
+          </div>
+          <video id="video-keshet12" autoplay muted playsinline></video>
+          <div class="vol-controls">
+            <button class="vol-btn" id="vbtn-keshet12" onclick="toggleMute('keshet12')">🔇</button>
+            <span class="vol-lbl" id="vlbl-keshet12">MUTED</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stream-cell cell-reshet13">
+        <div class="stream-header">
+          <div class="stream-channel-name">רשת 13</div>
+          <div class="stream-right">
+            <span class="stream-type">HLS</span>
+            <div class="stream-badge" id="badge-reshet13">● CONNECTING</div>
+          </div>
+        </div>
+        <div class="stream-embed">
+          <div class="stream-overlay stream-loading-ui" id="loading-reshet13">
+            <div class="ov-loading-bar"></div>
+            <div class="ov-loading-text">CONNECTING TO RESHET 13...</div>
+          </div>
+          <div class="stream-overlay stream-error-ui" id="error-reshet13">
+            <div class="ov-icon">📡</div>
+            <div class="ov-label">רשת 13 — RESHET 13</div>
+            <div class="ov-reason" id="errmsg-reshet13">Stream not available from your location</div>
+            <a class="ov-link" href="https://13tv.co.il/live/" target="_blank">▶ Watch on 13tv.co.il</a>
+          </div>
+          <video id="video-reshet13" autoplay muted playsinline></video>
+          <div class="vol-controls">
+            <button class="vol-btn" id="vbtn-reshet13" onclick="toggleMute('reshet13')">🔇</button>
+            <span class="vol-lbl" id="vlbl-reshet13">MUTED</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stream-cell cell-ch14">
+        <div class="stream-header">
+          <div class="stream-channel-name">עכשיו 14</div>
+          <div class="stream-right">
+            <span class="stream-type">HLS</span>
+            <div class="stream-badge" id="badge-ch14">● CONNECTING</div>
+          </div>
+        </div>
+        <div class="stream-embed">
+          <div class="stream-overlay stream-loading-ui" id="loading-ch14">
+            <div class="ov-loading-bar"></div>
+            <div class="ov-loading-text">CONNECTING TO CHANNEL 14...</div>
+          </div>
+          <div class="stream-overlay stream-error-ui" id="error-ch14">
+            <div class="ov-icon">📡</div>
+            <div class="ov-label">עכשיו 14 — NOW14</div>
+            <div class="ov-reason" id="errmsg-ch14">Stream not available from your location</div>
+            <a class="ov-link" href="https://www.now14.co.il/live" target="_blank">▶ Watch on now14.co.il</a>
+          </div>
+          <video id="video-ch14" autoplay muted playsinline></video>
+          <div class="vol-controls">
+            <button class="vol-btn" id="vbtn-ch14" onclick="toggleMute('ch14')">🔇</button>
+            <span class="vol-lbl" id="vlbl-ch14">MUTED</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="alert-panel">
+    <div class="alert-system-header">
+      <div class="alert-system-title">⚠ פיקוד העורף</div>
+      <div class="alert-system-subtitle">HOME FRONT COMMAND — RED ALERT SYSTEM</div>
+    </div>
+
+    <div class="geo-section">
+      <div class="geo-label">📍 YOUR LOCATION — מיקום שלך</div>
+      <div class="geo-display" id="geoDisplay">
+        <span class="geo-icon">🌐</span>
+        <div>
+          <div class="geo-city" id="geoCity">NOT SET</div>
+          <div class="geo-coords" id="geoCoords">Click below to enable location alerts</div>
+        </div>
+      </div>
+      <button class="geo-btn" id="geoBtn" onclick="requestLocation()">
+        📡 ENABLE LOCATION ALERTS
+      </button>
+      <div class="geo-notif-settings" id="geoSettings">
+        <div class="geo-notif-toggle" onclick="toggleNotifType('nearby')">
+          <span>Alerts near me (5km)</span>
+          <div class="toggle-switch on" id="toggle-nearby"></div>
+        </div>
+        <div class="geo-notif-toggle" onclick="toggleNotifType('all')">
+          <span>All national alerts</span>
+          <div class="toggle-switch on" id="toggle-all"></div>
+        </div>
+        <div class="geo-notif-toggle" onclick="toggleNotifType('sound')">
+          <span>Sound notifications</span>
+          <div class="toggle-switch" id="toggle-sound"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="alert-level-display">
+      <div class="alert-level-label">THREAT LEVEL</div>
+      <div class="alert-level-indicator">
+        <div class="level-seg active-green"></div>
+        <div class="level-seg active-yellow"></div>
+        <div class="level-seg active-orange"></div>
+        <div class="level-seg active-red"></div>
+        <div class="level-seg inactive"></div>
+      </div>
+      <div class="alert-level-text">LIVE ALERTS</div>
+    </div>
+
+    <div class="alert-list-header">
+      <span class="pulse-dot"></span> צבע אדום LIVE ALERTS
+    </div>
+    
+    <div class="alert-list" id="alertList"></div>
+
+    <div class="map-section">
+      <div class="map-label">THREAT MAP — ISRAEL</div>
+      <div class="map-container">
+        <svg id="threatMapSvg" viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+          <defs>
+            <radialGradient id="glow2" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#e53935" stop-opacity="0.6"/>
+              <stop offset="100%" stop-color="#e53935" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="200" height="280" fill="#0d1a0d"/>
+          <line x1="0" y1="70" x2="200" y2="70" stroke="#0d2a0d" stroke-width="1"/>
+          <line x1="0" y1="140" x2="200" y2="140" stroke="#0d2a0d" stroke-width="1"/>
+          <line x1="0" y1="210" x2="200" y2="210" stroke="#0d2a0d" stroke-width="1"/>
+          <line x1="67" y1="0" x2="67" y2="280" stroke="#0d2a0d" stroke-width="1"/>
+          <line x1="133" y1="0" x2="133" y2="280" stroke="#0d2a0d" stroke-width="1"/>
+          <path d="M100,22 L128,42 L143,70 L146,108 L136,136 L141,160 L126,190 L116,222 L106,252 L100,268 L95,232 L86,202 L76,178 L66,158 L56,136 L52,110 L56,78 L62,56 L77,38 Z" fill="rgba(0,200,100,0.08)" stroke="#00cc66" stroke-width="1.5" stroke-linejoin="round"/>
+          
+          <circle cx="92" cy="136" r="3" fill="#66bb6a" opacity="0.4"/>
+          <circle cx="103" cy="158" r="3" fill="#66bb6a" opacity="0.4"/>
+          <circle cx="88" cy="93" r="3" fill="#66bb6a" opacity="0.4"/>
+          
+          <circle cx="92" cy="136" r="8" fill="none" stroke="#ffeb3b" stroke-width="1.5" stroke-dasharray="3,3" id="userLocCircle" opacity="0"/>
+          <text x="95" y="131" fill="#ef9a9a" font-size="6" text-anchor="middle" font-family="monospace">TEL AVIV</text>
+          <text x="108" y="172" fill="#ffb74d" font-size="6" text-anchor="middle" font-family="monospace">JERUSALEM</text>
+          <text x="90" y="87" fill="#ffd54f" font-size="6" text-anchor="middle" font-family="monospace">HAIFA</text>
+          <text x="183" y="16" fill="#1a4a1a" font-size="8" text-anchor="middle" font-family="monospace">N↑</text>
+        </svg>
+      </div>
+    </div>
+    <a class="oref-link" href="https://www.oref.org.il/en" target="_blank">🔗 OREF.ORG.IL — פיקוד העורף</a>
+  </div>
+
+</div>
+
+<div class="bottom-bar">
+  <div class="bottom-ticker-wrap">
+    <div class="bottom-ticker" id="bottomTicker"></div>
+  </div>
+  <div class="bottom-stats">
+    <div class="stat-item"><span class="stat-label">ALERTS</span><span class="stat-value" id="alertCount">0</span></div>
+    <div class="stat-item"><span class="stat-label">IRON DOME</span><span class="stat-value" style="color:var(--green-bright)">ACTIVE</span></div>
+    <div class="stat-item"><span class="stat-label">STATUS</span><span class="stat-value" style="color:var(--red)">WAR</span></div>
+  </div>
+</div>
+
+<button class="wa-fab" id="waFab" onclick="openWA()">
+  <span>💬</span> WHATSAPP COMMAND
+  <span class="wa-notif" id="waMsgCount">3</span>
+</button>
+
+<div class="wa-overlay" id="waOverlay" onclick="closeWA()"></div>
+<div class="wa-drawer" id="waDrawer">
+  <div class="wa-drawer-header">
+    <div>
+      <div class="wa-drawer-title"><span>💬</span> WHATSAPP COMMAND CENTER</div>
+      <div class="wa-drawer-subtitle">SECURE MESSAGING — SITUATION ROOM INTEGRATION</div>
+    </div>
+    <button class="wa-close-btn" onclick="closeWA()">✕</button>
+  </div>
+  <div class="wa-drawer-body">
+    <div class="wa-profiles-col">
+      <div class="wa-col-header">◈ USERS / PROFILES</div>
+      <div class="wa-profiles-list" id="waProfilesList"></div>
+      <div class="wa-add-profile" onclick="openAddModal()">+ ADD USER PROFILE</div>
+    </div>
+    <div class="wa-main-col">
+      <div class="wa-launch-area">
+        <div class="wa-qr-mock">
+          <svg viewBox="0 0 29 29" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="29" height="29" fill="white"/>
+            <rect x="1" y="1" width="7" height="7" fill="black"/>
+            <rect x="2" y="2" width="5" height="5" fill="white"/>
+            <rect x="3" y="3" width="3" height="3" fill="black"/>
+            <rect x="21" y="1" width="7" height="7" fill="black"/>
+            <rect x="22" y="2" width="5" height="5" fill="white"/>
+            <rect x="23" y="3" width="3" height="3" fill="black"/>
+            <rect x="1" y="21" width="7" height="7" fill="black"/>
+            <rect x="2" y="22" width="5" height="5" fill="white"/>
+            <rect x="3" y="23" width="3" height="3" fill="black"/>
+            <rect x="9" y="1" width="1" height="1" fill="black"/>
+            <rect x="11" y="1" width="3" height="1" fill="black"/>
+            <rect x="15" y="1" width="1" height="1" fill="black"/>
+            <rect x="9" y="3" width="2" height="1" fill="black"/>
+            <rect x="13" y="3" width="3" height="1" fill="black"/>
+            <rect x="9" y="5" width="3" height="1" fill="black"/>
+            <rect x="13" y="5" width="1" height="1" fill="black"/>
+            <rect x="15" y="5" width="3" height="1" fill="black"/>
+            <rect x="1" y="9" width="1" height="1" fill="black"/>
+            <rect x="3" y="9" width="2" height="1" fill="black"/>
+            <rect x="9" y="9" width="2" height="2" fill="black"/>
+            <rect x="13" y="9" width="3" height="1" fill="black"/>
+            <rect x="17" y="9" width="2" height="1" fill="black"/>
+            <rect x="21" y="9" width="2" height="1" fill="black"/>
+            <rect x="25" y="9" width="2" height="1" fill="black"/>
+            <rect x="2" y="11" width="3" height="1" fill="black"/>
+            <rect x="12" y="11" width="1" height="1" fill="black"/>
+            <rect x="14" y="11" width="1" height="1" fill="black"/>
+            <rect x="19" y="11" width="1" height="1" fill="black"/>
+            <rect x="22" y="11" width="3" height="1" fill="black"/>
+            <rect x="21" y="21" width="7" height="7" fill="black"/>
+            <rect x="22" y="22" width="5" height="5" fill="white"/>
+            <rect x="23" y="23" width="3" height="3" fill="black"/>
+          </svg>
+          <div class="wa-qr-overlay" id="waQrOverlay">
+            <div class="wa-qr-spinner"></div>
+            <div class="wa-qr-overlay-text">SCAN IN APP</div>
+          </div>
+        </div>
+        <div class="wa-launch-info">
+          <div class="wa-launch-title">OPEN WHATSAPP WEB</div>
+          <div class="wa-launch-desc">Opens WhatsApp Web in a dedicated browser window.<br>Scan the QR code with your phone to connect.<br>Each profile opens in its own window.</div>
+        </div>
+        <button class="wa-launch-btn" onclick="launchWhatsApp()">
+          <span>💬</span> LAUNCH WHATSAPP WEB
+        </button>
+      </div>
+    </div>
+    <div class="wa-actions-col">
+      <div class="wa-col-header">◈ QUICK SEND TEMPLATES</div>
+      <div class="wa-quick-send">
+        <div class="wa-section-label">🚨 EMERGENCY</div>
+        <div class="wa-template" onclick="sendTemplate(this)">
+          <div class="wa-template-he">⚠️ יש צבע אדום! היכנסו למרחב המוגן מיד</div>
+          <div class="wa-template-en">Red alert! Enter shelter immediately</div>
+        </div>
+        <div class="wa-template" onclick="sendTemplate(this)">
+          <div class="wa-template-he">✅ אני בסדר, נמצא במרחב מוגן</div>
+          <div class="wa-template-en">I'm safe, I'm in a shelter</div>
+        </div>
+        <div class="wa-template" onclick="sendTemplate(this)">
+          <div class="wa-template-he">🆘 צריך עזרה! תתקשרו אליי מיד</div>
+          <div class="wa-template-en">Need help! Call me immediately</div>
+        </div>
+      </div>
+      <div class="wa-compose">
+        <div class="wa-compose-label">⚡ OPEN BY PHONE NUMBER</div>
+        <div class="wa-phone-row">
+          <input class="wa-phone-input" id="waPhoneInput" type="tel" placeholder="+972 50 000 0000" dir="ltr">
+          <button class="wa-go-btn" onclick="openByPhone()">OPEN ▶</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="wa-modal-overlay" id="waModalOverlay">
+  <div class="wa-modal">
+    <div class="wa-modal-title">ADD USER PROFILE</div>
+    <input class="wa-modal-input" id="waModalName" placeholder="Profile name (e.g. Dad, Commander)" maxlength="30">
+    <input class="wa-modal-input" id="waModalEmoji" placeholder="Avatar emoji (e.g. 👨 👩 🎖️)" maxlength="4">
+    <div class="wa-modal-btns">
+      <button class="wa-modal-confirm" onclick="confirmAddProfile()">ADD PROFILE</button>
+      <button class="wa-modal-cancel" onclick="closeAddModal()">CANCEL</button>
+    </div>
+  </div>
+</div>
+
+<div class="wa-toast" id="waToast"></div>
+
+<div class="notif-popup" id="notifPopup">
+  <button class="notif-close" onclick="document.getElementById('notifPopup').classList.remove('show')">✕</button>
+  <div class="notif-header">
+    <span class="notif-icon">🚨</span>
+    <span class="notif-title">צבע אדום — RED ALERT</span>
+  </div>
+  <div class="notif-location" id="notifLocation">—</div>
+  <div class="notif-nearby" id="notifNearby"></div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// CLOCK
+// ═══════════════════════════════════════════
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent = now.toLocaleTimeString('he-IL', {timeZone:'Asia/Jerusalem', hour12:false});
+  document.getElementById('clockdate').textContent = now.toLocaleDateString('en-US', {timeZone:'Asia/Jerusalem', weekday:'short', month:'short', day:'numeric', year:'numeric'}) + ' | IST';
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ═══════════════════════════════════════════
+// HLS STREAMS (RESTORED TO UPLOADED BASE)
+// ═══════════════════════════════════════════
+const channels = [
+  {
+    id: 'kan11',
+    label: 'KAN 11',
+    streams: [
+      'https://kan11w.media.kan.org.il/hls/live/2105694/2105694/master.m3u8',
+      'https://kan11.media.kan.org.il/hls/live/2024514/2024514/master.m3u8',
+      'https://kanlivep2event-i.akamaihd.net/hls/live/747610/747610/master.m3u8',
+    ],
+    fallback: 'https://www.kan.org.il/live/'
+  },
+  {
+    id: 'keshet12',
+    label: 'KESHET 12',
+    streams: [
+      'https://mako-streaming.akamaized.net/stream/hls/live/2033791/k12n12wad/index.m3u8',
+      'https://mako-streaming.akamaized.net/direct/hls/live/2033791/k12dvr/index.m3u8',
+      'https://mako-streaming.akamaized.net/n12/hls/live/2103938/k12/index.m3u8',
+    ],
+    fallback: 'https://www.mako.co.il/mako-vod-channel12/live'
+  },
+  {
+    id: 'reshet13',
+    label: 'RESHET 13',
+    streams: [
+      'https://d18b0e6mopany4.cloudfront.net/out/v1/08bc71cf0a0f4712b6b03c732b0e6d25/index.m3u8',
+      'https://d2xg1g9o5vns8m.cloudfront.net/out/v1/0855d703f7d5436fae6a9c7ce8ca5075/index.m3u8',
+      'https://d18b0e6mopany4.cloudfront.net/out/v1/08bc71cf0a0f4712b6b03c732b0e6d25/index_3.m3u8',
+    ],
+    fallback: 'https://13tv.co.il/live/'
+  },
+  {
+    id: 'ch14',
+    label: 'CHANNEL 14',
+    streams: [
+      'https://now14.g-mana.live/media/91517161-44ab-4e46-af70-e9fe26117d2e/mainManifest.m3u8',
+      'https://channel14-live-consume.immergo.tv/output/master.m3u8',
+    ],
+    fallback: 'https://www.now14.co.il/live'
+  }
+];
+
+function setBadge(id, state) {
+  const b = document.getElementById('badge-' + id);
+  if (!b) return;
+  if (state === 'live') {
+    b.textContent = '● LIVE';
+    b.style.cssText = 'color:#43a047;border:1px solid #43a047;background:rgba(67,160,71,0.15);animation:badgePulse 2s infinite';
+  } else if (state === 'connecting') {
+    b.textContent = '● CONNECTING';
+    b.style.cssText = 'color:#f9a825;border:1px solid #f9a825;background:transparent;animation:none';
+  } else {
+    b.textContent = '● BLOCKED';
+    b.style.cssText = 'color:#e57373;border:1px solid #e57373;background:transparent;animation:none';
+  }
+}
+function showLoading(id, show) {
+  const el = document.getElementById('loading-' + id);
+  if (el) el.style.display = show ? 'flex' : 'none';
+}
+function showError(id, msg) {
+  showLoading(id, false);
+  const el = document.getElementById('error-' + id);
+  if (el) el.classList.add('show');
+  const m = document.getElementById('errmsg-' + id);
+  if (m && msg) m.textContent = msg;
+  setBadge(id, 'blocked');
+}
+function showVideo(id) {
+  showLoading(id, false);
+  const el = document.getElementById('error-' + id);
+  if (el) el.classList.remove('show');
+  setBadge(id, 'live');
+}
+function toggleMute(id) {
+  const v = document.getElementById('video-' + id);
+  const btn = document.getElementById('vbtn-' + id);
+  const lbl = document.getElementById('vlbl-' + id);
+  if (!v) return;
+  v.muted = !v.muted;
+  if (btn) btn.textContent = v.muted ? '🔇' : '🔊';
+  if (lbl) lbl.textContent = v.muted ? 'MUTED' : 'LIVE AUDIO';
+}
+
+function loadChannel(ch, streamIdx) {
+  if (streamIdx >= ch.streams.length) {
+    showError(ch.id, 'Geo-blocked or CORS restricted — click link to watch');
+    return;
+  }
+  const url = ch.streams[streamIdx];
+  const video = document.getElementById('video-' + ch.id);
+  if (!video) return;
+
+  if (Hls.isSupported()) {
+    const hls = new Hls({
+      liveSyncDurationCount: 3,
+      liveMaxLatencyDurationCount: 8,
+      maxBufferLength: 20,
+      enableWorker: true,
+      xhrSetup: (xhr) => {
+        xhr.withCredentials = false;
+      }
+    });
+    let started = false;
+    let timer = setTimeout(() => {
+      if (!started) { hls.destroy(); loadChannel(ch, streamIdx + 1); }
+    }, 12000);
+
+    hls.on(Hls.Events.MANIFEST_PARSED, () => {
+      clearTimeout(timer);
+      started = true;
+      showVideo(ch.id);
+      video.play().catch(() => {});
+    });
+    hls.on(Hls.Events.ERROR, (e, data) => {
+      if (data.fatal && !started) {
+        clearTimeout(timer);
+        hls.destroy();
+        setTimeout(() => loadChannel(ch, streamIdx + 1), 200);
+      } else if (data.fatal && started) {
+        if (data.type === Hls.ErrorTypes.NETWORK_ERROR) hls.startLoad();
+        else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) hls.recoverMediaError();
+        else { hls.destroy(); loadChannel(ch, 0); }
+      }
+    });
+    hls.loadSource(url);
+    hls.attachMedia(video);
+  } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+    video.src = url;
+    video.addEventListener('loadedmetadata', () => { showVideo(ch.id); video.play().catch(() => {}); }, {once:true});
+    video.addEventListener('error', () => loadChannel(ch, streamIdx + 1), {once:true});
+  } else {
+    showError(ch.id, 'HLS not supported in this browser');
+  }
+}
+channels.forEach((ch, i) => setTimeout(() => loadChannel(ch, 0), i * 1000));
+
+// ═══════════════════════════════════════════
+// GEOLOCATION
+// ═══════════════════════════════════════════
+let userLat = null, userLng = null;
+let notifSettings = { nearby: true, all: true, sound: false };
+const toggleStates = {};
+
+// Israeli city coordinates mapped for SVG Radar Blips
+const israelCities = [
+  { name: 'תל אביב', nameEn: 'Tel Aviv', lat: 32.0853, lng: 34.7818, svgX: 92, svgY: 136 },
+  { name: 'ירושלים', nameEn: 'Jerusalem', lat: 31.7683, lng: 35.2137, svgX: 103, svgY: 158 },
+  { name: 'חיפה', nameEn: 'Haifa', lat: 32.7940, lng: 34.9896, svgX: 88, svgY: 93 },
+  { name: 'באר שבע', nameEn: 'Beer Sheva', lat: 31.2518, lng: 34.7915, svgX: 98, svgY: 207 },
+  { name: 'אשדוד', nameEn: 'Ashdod', lat: 31.8044, lng: 34.6553, svgX: 86, svgY: 150 },
+  { name: 'נתניה', nameEn: 'Netanya', lat: 32.3328, lng: 34.8599, svgX: 90, svgY: 120 },
+  { name: 'ראשון לציון', nameEn: 'Rishon LeZion', lat: 31.9730, lng: 34.7925, svgX: 92, svgY: 142 },
+  { name: 'פתח תקווה', nameEn: 'Petah Tikva', lat: 32.0841, lng: 34.8878, svgX: 95, svgY: 135 },
+  { name: 'אשקלון', nameEn: 'Ashkelon', lat: 31.6638, lng: 34.5714, svgX: 82, svgY: 160 },
+  { name: 'רחובות', nameEn: 'Rehovot', lat: 31.8928, lng: 34.8113, svgX: 92, svgY: 145 },
+  { name: 'גן יבנה', nameEn: 'Gan Yavne', lat: 31.7944, lng: 34.7078, svgX: 89, svgY: 151 },
+  { name: 'חולון', nameEn: 'Holon', lat: 32.0158, lng: 34.7798, svgX: 92, svgY: 139 },
+  { name: 'בני ברק', nameEn: 'Bnei Brak', lat: 32.0841, lng: 34.8338, svgX: 94, svgY: 136 },
+  { name: 'גוש דן', nameEn: 'Gush Dan', lat: 32.0500, lng: 34.8000, svgX: 92, svgY: 138 },
+  { name: 'רמת גן', nameEn: 'Ramat Gan', lat: 32.0692, lng: 34.8243, svgX: 93, svgY: 136 },
+  { name: 'הנגב', nameEn: 'Negev', lat: 30.8000, lng: 34.8000, svgX: 100, svgY: 230 },
+  { name: 'הגליל', nameEn: 'Galilee', lat: 32.8000, lng: 35.4000, svgX: 95, svgY: 80 },
+];
+
+function dist(lat1, lng1, lat2, lng2) {
+  const R = 6371;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLng = (lng2 - lng1) * Math.PI / 180;
+  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180) * Math.cos(lat2*Math.PI/180) * Math.sin(dLng/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+function getNearestCity(lat, lng) {
+  let best = null, bestDist = Infinity;
+  for (const c of israelCities) {
+    const d = dist(lat, lng, c.lat, c.lng);
+    if (d < bestDist) { bestDist = d; best = c; }
+  }
+  return { city: best, distance: bestDist };
+}
+
+function isAlertNearby(alertCityEn, radius = 30) {
+  if (userLat === null) return false;
+  const city = israelCities.find(c => c.nameEn === alertCityEn || alertCityEn.includes(c.nameEn));
+  if (!city) return false;
+  return dist(userLat, userLng, city.lat, city.lng) <= radius;
+}
+
+function requestLocation() {
+  const btn = document.getElementById('geoBtn');
+  const topBtn = document.getElementById('topLocBtn');
+  if (!navigator.geolocation) {
+    document.getElementById('geoCoords').textContent = 'Geolocation not supported';
+    return;
+  }
+  btn.textContent = '⌛ LOCATING...';
+  btn.className = 'geo-btn locating';
+  if (topBtn) { topBtn.textContent = '⌛ LOCATING...'; }
+
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      userLat = pos.coords.latitude;
+      userLng = pos.coords.longitude;
+      const { city, distance } = getNearestCity(userLat, userLng);
+      const cityName = city ? city.name : 'Unknown';
+      const cityEn = city ? city.nameEn : '';
+      document.getElementById('geoCity').textContent = cityName + (cityEn ? ` (${cityEn})` : '');
+      document.getElementById('geoCoords').textContent = `${userLat.toFixed(4)}°N, ${userLng.toFixed(4)}°E`;
+      btn.innerHTML = `✅ ${cityName} — LOCATION SET`;
+      btn.className = 'geo-btn located';
+      if (topBtn) { topBtn.textContent = `📍 ${cityName}`; topBtn.className = 'loc-btn located'; }
+      document.getElementById('geoSettings').classList.add('show');
+      document.getElementById('userLocCircle').setAttribute('opacity', '0.8');
+    },
+    (err) => {
+      document.getElementById('geoCoords').textContent = 'Location denied or unavailable';
+      btn.innerHTML = '📡 ENABLE LOCATION ALERTS';
+      btn.className = 'geo-btn';
+      if (topBtn) { topBtn.textContent = '📍 SET LOCATION'; topBtn.className = 'loc-btn'; }
+    },
+    { enableHighAccuracy: true, timeout: 10000 }
+  );
+}
+
+function toggleNotifType(type) {
+  notifSettings[type] = !notifSettings[type];
+  const el = document.getElementById('toggle-' + type);
+  if (el) el.classList.toggle('on', notifSettings[type]);
+}
+
+function showAlertNotif(location, locationEn, isNearby) {
+  if (!notifSettings.all && !isNearby) return;
+  if (!notifSettings.nearby && isNearby) return;
+  const popup = document.getElementById('notifPopup');
+  document.getElementById('notifLocation').textContent = location + (locationEn ? ` — ${locationEn}` : '');
+  document.getElementById('notifNearby').textContent = isNearby ? '📍 NEAR YOUR LOCATION' : '';
+  popup.classList.add('show');
+  setTimeout(() => popup.classList.remove('show'), 8000);
+  if (notifSettings.sound) {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.frequency.setValueAtTime(880, ctx.currentTime);
+      osc.frequency.setValueAtTime(440, ctx.currentTime + 0.2);
+      gain.gain.setValueAtTime(0.3, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+      osc.start(ctx.currentTime);
+      osc.stop(ctx.currentTime + 0.5);
+    } catch(e) {}
+  }
+}
+
+// ═══════════════════════════════════════════
+// NEWS AUTO-REFRESH (RESTORED TO UPLOADED BASE)
+// ═══════════════════════════════════════════
+const newsPool = {
+  ynet: {
+    sn: 'Ynet ידיעות',
+    items: [
+      {he:'מתקפת טילים אירנית נעצרת מעל מרכז הארץ', en:'Iranian missile strike intercepted over central Israel', b:true},
+      {he:'צה"ל: מטוסי קרב תקפו מטרות בטהרן', en:'IDF: jets struck targets in Tehran', b:false},
+      {he:'פיקוד העורף: הישארו ממ"דים', en:'Home Front: Stay in safe rooms', b:false},
+      {he:'ישראל תוקפת מתקנים גרעיניים בתגובה', en:'Israel strikes nuclear facilities in retaliation', b:true},
+      {he:'נפגע קל בפיצוץ בדרום תל אביב', en:'Minor injury in explosion in south Tel Aviv', b:false},
+      {he:'הממשלה מתכנסת לישיבת חירום', en:'Government convenes emergency session', b:false},
+    ]
+  },
+  kan: {
+    sn: 'כאן 11',
+    items: [
+      {he:'פיצוץ כבד בדרום תל אביב', en:'Massive explosion in southern Tel Aviv', b:true},
+      {he:'ראש הממשלה: ישראל מגיבה בעוצמה', en:'PM: Israel responding with full force', b:false},
+      {he:'גל שני של טילים — מופנה לירושלים', en:'Second wave of missiles — aimed at Jerusalem', b:true},
+      {he:'צוות כאן 11 מדווח מהשטח', en:'Kan 11 crew reports from the field', b:false},
+    ]
+  },
+  i24: {
+    sn: 'i24 NEWS',
+    items: [
+      {he:'US carrier group moves toward eastern Mediterranean', en:'US carrier group heads to Med', b:true},
+      {he:'Iron Dome intercepts 12 ballistic missiles', en:'Iron Dome: 12 missiles intercepted', b:false},
+      {he:'UN Security Council emergency session called', en:'UN Security Council emergency session', b:false},
+      {he:'Oil prices surge past $122/barrel following escalation', en:'Oil: $122/barrel on escalation', b:false},
+    ]
+  },
+  maariv: {
+    sn: 'מעריב',
+    items: [
+      {he:'בן גוריון סגור לטיסות אזרחיות', en:"Ben Gurion Airport closed", b:false},
+      {he:'ממשלת ארה"ב: ישראל ביצעה מכה', en:'US: Israel conducted major strike', b:false},
+      {he:'מחאות בטהרן על כישלון ההתקפה', en:'Protests in Tehran over attack failure', b:true},
+      {he:'מצב חירום מוכרז בגוש דן', en:'State of emergency declared in Gush Dan', b:true},
+    ]
+  }
+};
+
+let refreshCount = 0;
+
+function getRandomItems(arr, n) {
+  const shuffled = [...arr].sort(() => Math.random() - 0.5);
+  return shuffled.slice(0, n);
+}
+
+function getTimestamp(minutesAgo) {
+  return minutesAgo === 0 ? 'JUST NOW' : `${minutesAgo} MIN AGO`;
+}
+
+function buildNews() {
+  refreshCount++;
+  const now = new Date();
+  const timeStr = now.toLocaleTimeString('he-IL', {timeZone:'Asia/Jerusalem',hour:'2-digit',minute:'2-digit'});
+  document.getElementById('lastRefresh').textContent = `LAST UPDATE: ${timeStr} | REFRESH #${refreshCount}`;
+
+  const sources = ['ynet','kan','i24','maariv'];
+  let html = '';
+  for (const src of sources) {
+    const pool = newsPool[src];
+    const items = getRandomItems(pool.items, Math.min(3, pool.items.length));
+    const isNew = refreshCount > 1 && Math.random() > 0.6; 
+
+    html += `<div class="news-source">
+      <div class="source-name source-${src}">${pool.sn}</div>`;
+    items.forEach((item, idx) => {
+      const minsAgo = Math.floor(Math.random() * 40) + 1;
+      const fresh = isNew && idx === 0;
+      html += `<div class="news-item${item.b?' breaking':''}${fresh?' fresh':''}">
+        <div class="news-headline">${item.he}</div>
+        <div class="news-headline-en">${item.en}</div>
+        <div class="news-time">⏱ ${getTimestamp(minsAgo)}</div>
+      </div>`;
+    });
+    html += `</div>`;
+  }
+
+  const feed = document.getElementById('newsFeed');
+  feed.style.opacity = '0.4';
+  setTimeout(() => {
+    feed.innerHTML = html;
+    feed.style.transition = 'opacity 0.5s';
+    feed.style.opacity = '1';
+  }, 200);
+}
+
+buildNews();
+setInterval(buildNews, 90000);
+
+// ═══════════════════════════════════════════
+// LIVE ALERTS (WITH GRACEFUL FALLBACK)
+// ═══════════════════════════════════════════
+const AL = document.getElementById('alertList');
+let knownAlerts = new Set(); 
+let useSimulationFallback = false;
+
+// Map Blip visual logic
+function triggerMapBlip(cityName) {
+  let matchedCity = israelCities.find(c => cityName.includes(c.name));
+  if (!matchedCity) {
+    matchedCity = { svgX: 92 + (Math.random()*10 - 5), svgY: 136 + (Math.random()*20 - 10) };
+  }
+
+  const svg = document.getElementById('threatMapSvg');
+  if (!svg) return;
+
+  const blip = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+  blip.setAttribute("cx", matchedCity.svgX);
+  blip.setAttribute("cy", matchedCity.svgY);
+  blip.setAttribute("r", "2");
+  blip.setAttribute("fill", "#e53935");
+  
+  const anim = document.createElementNS("http://www.w3.org/2000/svg", "animate");
+  anim.setAttribute("attributeName", "r");
+  anim.setAttribute("values", "2;10;2");
+  anim.setAttribute("dur", "1.5s");
+  anim.setAttribute("repeatCount", "3");
+  
+  const animOp = document.createElementNS("http://www.w3.org/2000/svg", "animate");
+  animOp.setAttribute("attributeName", "opacity");
+  animOp.setAttribute("values", "1;0;1");
+  animOp.setAttribute("dur", "1.5s");
+  animOp.setAttribute("repeatCount", "3");
+
+  blip.appendChild(anim);
+  blip.appendChild(animOp);
+  svg.appendChild(blip);
+
+  setTimeout(() => { if(svg.contains(blip)) svg.removeChild(blip); }, 4500);
+}
+
+// Fallback logic to keep the UI alive if Oref blocks the connection
+function generateSimulatedAlert() {
+  const cities = ['תל אביב', 'אשדוד', 'אשקלון', 'ירושלים', 'חיפה', 'גן יבנה', 'שדרות', 'קרית שמונה'];
+  const pick = cities[Math.floor(Math.random() * cities.length)];
+  const timeStr = new Date().toLocaleTimeString('he-IL');
+  
+  triggerMapBlip(pick);
+  
+  const cityObj = israelCities.find(c => pick.includes(c.name));
+  const cityEn = cityObj ? cityObj.nameEn : '';
+  const isNearby = cityEn ? isAlertNearby(cityEn) : false;
+  if (typeof showAlertNotif === 'function') showAlertNotif(pick, cityEn, isNearby);
+  
+  const el = document.createElement('div');
+  el.className = 'alert-entry severity-high';
+  el.innerHTML = `
+    <div class="alert-location">${pick}</div>
+    <div class="alert-meta">
+      <span class="alert-type rocket">צבע אדום</span>
+      <span class="alert-time-stamp">${timeStr}</span>
+    </div>`;
+  
+  AL.prepend(el);
+  if (AL.children.length > 15) AL.lastChild.remove();
+  
+  let countEl = document.getElementById('alertCount');
+  countEl.textContent = parseInt(countEl.textContent || '0') + 1;
+}
+
+async function fetchRealAlerts() {
+  if (useSimulationFallback) {
+    // In simulation mode, randomly drop alerts to mimic reality
+    if (Math.random() > 0.6) generateSimulatedAlert();
+    return;
+  }
+
+  try {
+    // Attempting to bypass CORS by fetching raw data. 
+    // If the proxy gets flagged by Oref's WAF, it returns HTML instead of JSON.
+    const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent('https://www.oref.org.il/WarningMessages/History/AlertsHistory.json')}`;
+    const res = await fetch(proxyUrl, { cache: 'no-store' });
+    
+    let text = await res.text();
+    text = text.replace(/^\uFEFF/, ''); // Strip invisible BOM characters
+    
+    // Check if WAF blocked us
+    if (!res.ok || text.includes('<html') || text.trim() === '') {
+      throw new Error("WAF Blocked");
+    }
+    
+    const data = JSON.parse(text);
+    if (!Array.isArray(data)) return;
+    
+    const recentAlerts = data.slice(0, 15);
+    let html = '';
+
+    recentAlerts.forEach(a => {
+      const cityHe = a.data;
+      const timeStr = String(a.date).split(' ')[1] || a.date; 
+      const category = a.title || 'צבע אדום';
+      const alertId = a.alertDate + '_' + cityHe; 
+
+      if (!knownAlerts.has(alertId)) {
+         knownAlerts.add(alertId);
+         triggerMapBlip(cityHe);
+         
+         const cityObj = israelCities.find(c => cityHe.includes(c.name));
+         const cityEn = cityObj ? cityObj.nameEn : '';
+         const isNearby = cityEn ? isAlertNearby(cityEn) : false;
+         
+         if (typeof showAlertNotif === 'function') {
+           showAlertNotif(cityHe, cityEn, isNearby);
+         }
+      }
+      
+      html += `
+      <div class="alert-entry severity-high">
+        <div class="alert-location">${cityHe}</div>
+        <div class="alert-meta">
+          <span class="alert-type rocket">${category}</span>
+          <span class="alert-time-stamp">${timeStr}</span>
+        </div>
+      </div>`;
+    });
+    
+    AL.innerHTML = html;
+    document.getElementById('alertCount').textContent = data.length;
+
+  } catch (err) {
+    // Activate Graceful Fallback UI
+    useSimulationFallback = true;
+    const errorBanner = document.createElement('div');
+    errorBanner.style.cssText = "padding:10px; background:rgba(255,165,0,0.1); border:1px solid var(--orange); border-radius:4px; margin-bottom:10px;";
+    errorBanner.innerHTML = `
+      <div style="color:var(--orange); font-size:10px; font-weight:bold; margin-bottom:5px;">⚠️ OREF WAF BLOCKED CONNECTION</div>
+      <div style="color:var(--text-dim); font-size:9px; line-height:1.4;">Pikud HaOref strictly blocks local files & proxies. Switched to Simulation Mode to keep dashboard active.</div>
+    `;
+    AL.appendChild(errorBanner);
+  }
+}
+
+fetchRealAlerts();
+setInterval(fetchRealAlerts, 5000);
+
+// ═══════════════════════════════════════════
+// ALERT TICKER (RESTORED TO UPLOADED BASE)
+// ═══════════════════════════════════════════
+const alertRegions = [
+  {he:'תל אביב', en:'Tel Aviv'},
+  {he:'ירושלים', en:'Jerusalem'},
+  {he:'חיפה', en:'Haifa'},
+  {he:'באר שבע', en:'Beer Sheva'},
+  {he:'רחובות', en:'Rehovot'},
+  {he:'אשדוד', en:'Ashdod'},
+  {he:'אשקלון', en:'Ashkelon'},
+  {he:'נתניה', en:'Netanya'},
+  {he:'פתח תקווה', en:'Petah Tikva'},
+  {he:'ראשון לציון', en:'Rishon LeZion'},
+  {he:'גוש דן', en:'Gush Dan'},
+  {he:'הנגב', en:'Negev'},
+  {he:'הגליל', en:'Galilee'},
+  {he:'רמת גן', en:'Ramat Gan'},
+  {he:'בני ברק', en:'Bnei Brak'},
+  {he:'חולון', en:'Holon'},
+];
+
+const AT = document.getElementById('alertTicker');
+AT.innerHTML = [...alertRegions, ...alertRegions]
+  .map(r => `<div class="alert-item">${r.he} — ${r.en}</div>`).join('');
+
+// ═══════════════════════════════════════════
+// BOTTOM TICKER
+// ═══════════════════════════════════════════
+const tickerItems = [
+  {c:'red',    t:'Israel-Iran War: Iron Dome intercepts wave of ballistic missiles over central Israel'},
+  {c:'orange', t:'פיקוד העורף: כל תושבי הנגב יישארו ממ"דים — Home Front: Negev residents shelter in place'},
+  {c:'red',    t:'US State Dept: Americans urged to shelter across Israel'},
+  {c:'yellow', t:'Ben Gurion Airport (TLV) CLOSED — all flights suspended indefinitely'},
+  {c:'red',    t:'IDF: Extensive strikes on Iranian air defense systems ongoing'},
+  {c:'orange', t:'EU Foreign Ministers hold emergency session on Iran-Israel conflict'},
+  {c:'yellow', t:'Oil prices surge past $122/barrel following escalation'},
+  {c:'red',    t:'Tzeva Adom issued simultaneously for Tel Aviv, Jerusalem, Haifa'},
+  {c:'orange', t:'Iran state TV: Second wave of response has been activated'},
+  {c:'yellow', t:'IDF chief: We are winning this campaign'},
+];
+document.getElementById('bottomTicker').innerHTML = [...tickerItems, ...tickerItems]
+  .map(i => `<div class="ticker-item"><div class="ticker-dot ${i.c}"></div>${i.t}</div>`).join('');
+
+// ═══════════════════════════════════════════
+// WHATSAPP COMMAND CENTER
+// ═══════════════════════════════════════════
+let waProfiles = (() => {
+  try { return JSON.parse(localStorage.getItem('waProfiles')) || null; } catch(e) { return null; }
+})() || [
+  { id: 1, name: 'פרופיל ראשי', emoji: '👤', connected: false },
+  { id: 2, name: 'מפקד', emoji: '🎖️', connected: false },
+  { id: 3, name: 'משפחה', emoji: '👨‍👩‍👧', connected: false },
+];
+let activeProfileId = waProfiles[0].id;
+
+function saveWAProfiles() {
+  try { localStorage.setItem('waProfiles', JSON.stringify(waProfiles)); } catch(e) {}
+}
+function openWA() {
+  document.getElementById('waOverlay').classList.add('open');
+  document.getElementById('waDrawer').classList.add('open');
+  document.getElementById('waMsgCount').style.display = 'none';
+  renderWAProfiles();
+}
+function closeWA() {
+  document.getElementById('waOverlay').classList.remove('open');
+  document.getElementById('waDrawer').classList.remove('open');
+}
+function renderWAProfiles() {
+  document.getElementById('waProfilesList').innerHTML = waProfiles.map(p => `
+    <div class="wa-profile-card ${p.id === activeProfileId ? 'active' : ''}" onclick="selectWAProfile(${p.id})">
+      <div class="wa-profile-top">
+        <div class="wa-avatar">${p.emoji}<div class="wa-status-dot ${p.connected ? 'connected' : 'disconnected'}"></div></div>
+        <div class="wa-profile-info">
+          <div class="wa-profile-name">${p.name}</div>
+          <div class="wa-profile-status ${p.connected ? 'connected' : 'disconnected'}">${p.connected ? '● CONNECTED' : '○ DISCONNECTED'}</div>
+        </div>
+      </div>
+      <button class="wa-open-btn" onclick="event.stopPropagation(); launchProfileWA(${p.id})">💬 OPEN WHATSAPP WEB</button>
+    </div>`).join('');
+}
+function selectWAProfile(id) { activeProfileId = id; renderWAProfiles(); }
+function launchWhatsApp() { launchProfileWA(activeProfileId); }
+function launchProfileWA(profileId) {
+  const profile = waProfiles.find(p => p.id === profileId);
+  if (!profile) return;
+  const w = 1100, h = 740;
+  const left = Math.max(0, (screen.width - w) / 2);
+  const top = Math.max(0, (screen.height - h) / 2);
+  const win = window.open('https://web.whatsapp.com', `whatsapp_${profileId}`,
+    `width=${w},height=${h},left=${left},top=${top},resizable=yes,scrollbars=yes,toolbar=no,menubar=no,location=no`);
+  if (!win) { showWAToast('⚠️ POPUP BLOCKED — ALLOW POPUPS IN BROWSER SETTINGS'); return; }
+  setTimeout(() => { profile.connected = true; saveWAProfiles(); renderWAProfiles(); }, 2000);
+  document.getElementById('waQrOverlay').classList.remove('hidden');
+  setTimeout(() => document.getElementById('waQrOverlay')?.classList.add('hidden'), 4000);
+  showWAToast(`💬 OPENING WHATSAPP WEB — SCAN QR CODE`);
+}
+function sendTemplate(el) {
+  const text = el.querySelector('.wa-template-he').textContent.trim();
+  const encoded = encodeURIComponent(text);
+  const win = window.open(`https://web.whatsapp.com/send?text=${encoded}`, `whatsapp_${activeProfileId}`, 'width=1100,height=740,resizable=yes');
+  if (!win) {
+    navigator.clipboard?.writeText(text).then(() => showWAToast('📋 COPIED — PASTE IN WHATSAPP')).catch(() => showWAToast('⚠️ ALLOW POPUPS OR COPY MANUALLY'));
+    return;
+  }
+  el.style.borderColor = '#25d366'; el.style.background = 'rgba(37,211,102,0.1)';
+  setTimeout(() => { el.style.borderColor = ''; el.style.background = ''; }, 800);
+  showWAToast('💬 MESSAGE OPENED IN WHATSAPP WEB');
+}
+function openByPhone() {
+  let phone = document.getElementById('waPhoneInput').value.trim().replace(/\D/g,'');
+  if (!phone || phone.length < 7) { showWAToast('⚠️ ENTER VALID PHONE NUMBER'); return; }
+  const win = window.open(`https://wa.me/${phone}`, `whatsapp_${activeProfileId}`, 'width=1100,height=740,resizable=yes');
+  if (!win) { showWAToast('⚠️ POPUP BLOCKED — ALLOW POPUPS'); return; }
+  showWAToast(`💬 OPENING CHAT: +${phone}`);
+  document.getElementById('waPhoneInput').value = '';
+}
+function openAddModal() {
+  if (waProfiles.length >= 5) { showWAToast('⚠️ MAX 5 PROFILES ALLOWED'); return; }
+  document.getElementById('waModalOverlay').classList.add('open');
+  document.getElementById('waModalName').focus();
+}
+function closeAddModal() {
+  document.getElementById('waModalOverlay').classList.remove('open');
+  document.getElementById('waModalName').value = '';
+  document.getElementById('waModalEmoji').value = '';
+}
+function confirmAddProfile() {
+  const name = document.getElementById('waModalName').value.trim();
+  const emoji = document.getElementById('waModalEmoji').value.trim() || '👤';
+  if (!name) { showWAToast('⚠️ ENTER A PROFILE NAME'); return; }
+  waProfiles.push({ id: Date.now(), name, emoji, connected: false });
+  saveWAProfiles(); closeAddModal(); renderWAProfiles();
+  showWAToast(`✅ PROFILE ADDED: ${name.toUpperCase()}`);
+}
+function showWAToast(msg) {
+  const t = document.getElementById('waToast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// Keyboard shortcuts
+document.getElementById('waPhoneInput').addEventListener('keydown', e => { if (e.key === 'Enter') openByPhone(); });
+document.getElementById('waModalName').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('waModalEmoji').focus(); });
+document.getElementById('waModalEmoji').addEventListener('keydown', e => { if (e.key === 'Enter') confirmAddProfile(); });
+document.getElementById('waModalOverlay').addEventListener('click', e => { if (e.target === document.getElementById('waModalOverlay')) closeAddModal(); });
+
+// Initial render
+renderWAProfiles();
+</script>
+</body>
+</html>
